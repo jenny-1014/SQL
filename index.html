@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>零售業 ERP v3 - 智慧管理系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-200 min-h-screen">
+
+    <header class="bg-slate-950 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <h1 class="text-xl font-bold text-white flex items-center"><i class="fa-solid fa-store text-indigo-500 mr-2"></i>零售業 ERP v3</h1>
+            <nav class="flex space-x-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
+                <button onclick="switchPage('products')" id="btn-products" class="tab-btn px-4 py-2 rounded text-sm font-medium bg-indigo-600 text-white transition-all">庫存管理</button>
+                <button onclick="switchPage('customers')" id="btn-customers" class="tab-btn px-4 py-2 rounded text-sm font-medium text-slate-400 hover:text-white transition-all">客戶資料</button>
+                <button onclick="switchPage('orders')" id="btn-orders" class="tab-btn px-4 py-2 rounded text-sm font-medium text-slate-400 hover:text-white transition-all">銷售訂單</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6">
+        
+        <div id="page-products" class="page-content grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 h-fit shadow-xl">
+                <h2 id="p-title" class="text-lg font-bold mb-4 text-indigo-400">新增/修改商品</h2>
+                <form id="p-form" onsubmit="submitProduct(event)" class="space-y-4">
+                    <input type="hidden" id="p-id">
+                    <input type="text" id="p-name" placeholder="商品名稱" required class="w-full bg-slate-700 p-2.5 rounded border border-slate-600">
+                    <div>
+                        <label class="text-xs text-slate-500 block mb-1">分類 (可選或自填)</label>
+                        <input list="cat-list" id="p-cat" placeholder="請輸入分類" class="w-full bg-slate-700 p-2.5 rounded border border-slate-600">
+                        <datalist id="cat-list">
+                            <option value="消費電子"><option value="生活服飾"><option value="食品飲料"><option value="美妝保養">
+                        </datalist>
+                    </div>
+                    <input type="number" id="p-stock" placeholder="庫存數量" required class="w-full bg-slate-700 p-2.5 rounded border border-slate-600">
+                    <input type="number" id="p-price" placeholder="價格" required class="w-full bg-slate-700 p-2.5 rounded border border-slate-600">
+                    <div class="flex gap-2">
+                        <button id="p-btn" class="flex-1 bg-indigo-600 py-2.5 rounded font-bold hover:bg-indigo-500 transition-all">儲存</button>
+                        <button type="button" onclick="resetP()" class="bg-slate-700 px-4 rounded text-xs">取消</button>
+                    </div>
+                </form>
+            </div>
+            <div class="lg:col-span-2 bg-slate-800 rounded-xl border border-slate-700 overflow-hidden"><table class="w-full text-left"><thead class="bg-slate-950 text-indigo-400 text-sm"><tr><th class="p-4">品項</th><th class="p-4">分類</th><th class="p-4">售價</th><th class="p-4">操作</th></tr></thead><tbody id="list-p" class="divide-y divide-slate-700"></tbody></table></div>
+        </div>
+
+        <div id="page-customers" class="page-content hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 h-fit">
+                <h2 id="c-title" class="text-lg font-bold mb-4 text-emerald-400">會員資料管理</h2>
+                <form id="c-form" onsubmit="submitCustomer(event)" class="space-y-4">
+                    <input type="hidden" id="c-id">
+                    <input type="text" id="c-name" placeholder="姓名" required class="w-full bg-slate-700 p-2.5 rounded border border-slate-600">
+                    <input type="text" id="c-phone" placeholder="電話" required class="w-full bg-slate-700 p-2.5 rounded border border-slate-600">
+                    <input type="email" id="c-email" placeholder="Email" required class="w-full bg-slate-700 p-2.5 rounded border border-slate-600">
+                    <select id="c-level" class="w-full bg-slate-700 p-2.5 rounded border border-slate-600"><option>一般會員</option><option>白金VIP</option><option>鑽石VVIP</option></select>
+                    <div class="flex gap-2">
+                        <button id="c-btn" class="flex-1 bg-emerald-600 py-2.5 rounded font-bold">儲存會員</button>
+                        <button type="button" onclick="resetC()" class="bg-slate-700 px-4 rounded text-xs">取消</button>
+                    </div>
+                </form>
+            </div>
+            <div class="lg:col-span-2 bg-slate-800 rounded-xl border border-slate-700 overflow-hidden"><table class="w-full text-left"><thead class="bg-slate-950 text-emerald-400 text-sm"><tr><th class="p-4">姓名</th><th class="p-4">等級</th><th class="p-4">電話</th><th class="p-4">操作</th></tr></thead><tbody id="list-c" class="divide-y divide-slate-700"></tbody></table></div>
+        </div>
+
+        <div id="page-orders" class="page-content hidden flex flex-col gap-6">
+            <div class="bg-slate-800 p-6 rounded-xl border border-indigo-500/30">
+                <h2 class="text-lg font-bold mb-4 text-indigo-300">快速建立銷售訂單</h2>
+                <form onsubmit="submitOrder(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                    <div><label class="text-xs text-slate-400 mb-1 block">客戶 (不選為散客)</label><select id="o-cust" class="w-full bg-slate-700 p-2.5 rounded border border-slate-600"></select></div>
+                    <div><label class="text-xs text-slate-400 mb-1 block">商品</label><select id="o-prod" class="w-full bg-slate-700 p-2.5 rounded border border-slate-600"></select></div>
+                    <div><label class="text-xs text-slate-400 mb-1 block">數量</label><input type="number" id="o-qty" value="1" min="1" class="w-full bg-slate-700 p-2.5 rounded border border-slate-600"></div>
+                    <button class="bg-indigo-600 h-[46px] rounded font-bold hover:bg-indigo-500">結帳</button>
+                </form>
+            </div>
+            <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden"><table class="w-full text-left"><thead class="bg-slate-950 text-indigo-400 text-xs uppercase tracking-wider"><tr><th class="p-4">單號</th><th class="p-4">客戶</th><th class="p-4">品項</th><th class="p-4 text-right">總額</th><th class="p-4 text-center">操作</th></tr></thead><tbody id="list-o" class="divide-y divide-slate-700"></tbody></table></div>
+        </div>
+    </main>
+
+    <script>
+        const API = 'http://127.0.0.1:5000/api';
+        let db = { products:[], customers:[], orders:[] };
+
+        async function refresh() {
+            const [p, c, o] = await Promise.all([fetch(API+'/products'), fetch(API+'/customers'), fetch(API+'/orders')]);
+            db.products = await p.json(); db.customers = await c.json(); db.orders = await o.json();
+            render();
+        }
+
+        function render() {
+            // 庫存列表
+            document.getElementById('list-p').innerHTML = db.products.map(i => `<tr><td class="p-4 font-bold text-white">${i.name} <div class="text-xs text-slate-500">庫存:${i.stock}</div></td><td class="p-4 text-xs">${i.category}</td><td class="p-4 text-amber-500">$${i.price}</td><td class="p-4 space-x-2"><button onclick="editP(${i.id})" class="text-indigo-400">改</button><button onclick="delP(${i.id})" class="text-rose-500">刪</button></td></tr>`).join('');
+            // 會員列表
+            document.getElementById('list-c').innerHTML = db.customers.map(i => `<tr><td class="p-4 font-bold text-white">${i.name}</td><td class="p-4 text-xs">${i.level}</td><td class="p-4 text-slate-500">${i.phone}</td><td class="p-4 space-x-2"><button onclick="editC(${i.id})" class="text-emerald-400">改</button><button onclick="delC(${i.id})" class="text-rose-500">刪</button></td></tr>`).join('');
+            // 訂單列表
+            document.getElementById('list-o').innerHTML = db.orders.map(i => `<tr><td class="p-4 font-mono text-slate-500">#${i.id}</td><td class="p-4 font-bold ${i.customer_name==='一般散客'?'text-slate-500':'text-white'}">${i.customer_name}</td><td class="p-4">${i.product_name} x${i.quantity}</td><td class="p-4 text-right text-emerald-400 font-bold">$${i.total_price}</td><td class="p-4 text-center"><button onclick="delO(${i.id})" class="text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`).join('');
+            
+            // 下拉選單
+            document.getElementById('o-prod').innerHTML = db.products.map(i => `<option value="${i.id}">${i.name} ($${i.price})</option>`).join('');
+            document.getElementById('o-cust').innerHTML = `<option value="0">一般散客 (Guest)</option>` + db.customers.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+        }
+
+        // --- 功能邏輯 ---
+        function switchPage(page) {
+            document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`page-${page}`).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.className = "tab-btn px-4 py-2 rounded text-sm font-medium text-slate-400 hover:text-white");
+            document.getElementById(`btn-${page}`).className = "tab-btn px-4 py-2 rounded text-sm font-medium bg-indigo-600 text-white";
+        }
+
+        async function submitProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('p-id').value;
+            const data = { name:document.getElementById('p-name').value, category:document.getElementById('p-cat').value, stock:document.getElementById('p-stock').value, price:document.getElementById('p-price').value };
+            await fetch(API+'/products'+(id?'/'+id:''), { method: id?'PUT':'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            resetP(); refresh();
+        }
+
+        function editP(id) {
+            const i = db.products.find(x => x.id === id);
+            document.getElementById('p-id').value = i.id; document.getElementById('p-name').value = i.name;
+            document.getElementById('p-cat').value = i.category; document.getElementById('p-stock').value = i.stock;
+            document.getElementById('p-price').value = i.price; document.getElementById('p-title').innerText = "修改商品數據";
+        }
+
+        function resetP() { document.getElementById('p-form').reset(); document.getElementById('p-id').value = ''; document.getElementById('p-title').innerText = "新增商品"; }
+        async function delP(id) { if(confirm('刪除商品？')) { await fetch(API+'/products/'+id, {method:'DELETE'}); refresh(); } }
+
+        // 會員邏輯
+        async function submitCustomer(e) {
+            e.preventDefault();
+            const id = document.getElementById('c-id').value;
+            const data = { name:document.getElementById('c-name').value, phone:document.getElementById('c-phone').value, email:document.getElementById('c-email').value, level:document.getElementById('c-level').value };
+            await fetch(API+'/customers'+(id?'/'+id:''), { method: id?'PUT':'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            resetC(); refresh();
+        }
+        function editC(id) {
+            const i = db.customers.find(x => x.id === id);
+            document.getElementById('c-id').value = i.id; document.getElementById('c-name').value = i.name;
+            document.getElementById('c-phone').value = i.phone; document.getElementById('c-email').value = i.email;
+            document.getElementById('c-level').value = i.level; document.getElementById('c-title').innerText = "修改會員檔案";
+        }
+        function resetC() { document.getElementById('c-form').reset(); document.getElementById('c-id').value = ''; document.getElementById('c-title').innerText = "會員資料管理"; }
+        async function delC(id) { if(confirm('刪除會員？')) { await fetch(API+'/customers/'+id, {method:'DELETE'}); refresh(); } }
+
+        // 訂單邏輯
+        async function submitOrder(e) {
+            e.preventDefault();
+            const data = { customer_id:document.getElementById('o-cust').value, product_id:document.getElementById('o-prod').value, quantity:document.getElementById('o-qty').value };
+            await fetch(API+'/orders', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            refresh();
+        }
+        async function delO(id) { if(confirm('刪除記錄？')) { await fetch(API+'/orders/'+id, {method:'DELETE'}); refresh(); } }
+
+        refresh();
+    </script>
+</body>
+</html>
